@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Nova Minds Hostel ERP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Lato',sans-serif}
+
+:root{
+--navy:#1c2a3a;
+--royal:#243447;
+--gold:#c8a24d;
+--ivory:#f4f1ea;
+--danger:#c0392b;
+--warning:#e67e22;
+--success:#27ae60;
+}
+
+body{
+background:var(--royal);
+min-height:100vh;
+color:white;
+}
+
+/* LOGIN */
+
+.login-container{
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+background:url('https://images.unsplash.com/photo-1590490359683-658d3d23f972?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+}
+
+.login-box{
+background:rgba(28,42,58,0.92);
+padding:40px;
+border-radius:15px;
+width:360px;
+color:white;
+box-shadow:0 20px 40px rgba(0,0,0,0.5);
+}
+
+.login-box h2{
+text-align:center;
+margin-bottom:15px;
+font-family:'Cormorant Garamond',serif;
+color:var(--gold);
+}
+
+.login-box p{
+font-size:14px;
+margin:3px 0;
+color:#ddd;
+text-align:center;
+}
+
+input,select,textarea{
+width:100%;
+padding:10px;
+margin:10px 0;
+border-radius:8px;
+border:none;
+}
+
+button{
+width:100%;
+padding:10px;
+border:none;
+border-radius:8px;
+background:var(--gold);
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{opacity:0.9}
+
+/* APP */
+
+.app{display:none}
+
+.sidebar{
+position:fixed;
+width:230px;
+height:100%;
+background:var(--navy);
+padding-top:30px;
+}
+
+.sidebar h3{
+text-align:center;
+color:var(--gold);
+margin-bottom:25px;
+font-family:'Cormorant Garamond',serif;
+}
+
+.sidebar a{
+display:block;
+padding:12px 20px;
+color:white;
+text-decoration:none;
+cursor:pointer;
+}
+
+.sidebar a:hover{
+background:var(--gold);
+color:black;
+}
+
+.main{
+margin-left:230px;
+padding:30px;
+background:var(--ivory);
+color:black;
+min-height:100vh;
+}
+
+.hero-image{
+height:260px;
+background:url('https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+border-radius:15px;
+margin-bottom:20px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+cursor:pointer;
+}
+
+.section{display:none;}
+.section.active{display:block;}
+
+.footer{text-align:center;margin-top:30px;color:#666;}
+
+.stable{color:var(--success);}
+.warning{color:var(--warning);}
+.danger{color:var(--danger);}
+
+/* MODAL */
+
+.modal{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.6);
+display:flex;
+align-items:center;
+justify-content:center;
+opacity:0;
+pointer-events:none;
+transition:0.3s;
+}
+
+.modal.active{
+opacity:1;
+pointer-events:auto;
+}
+
+.modal-box{
+background:white;
+padding:25px;
+border-radius:10px;
+width:400px;
+color:black;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login-container" id="loginPage">
+<div class="login-box">
+<h2>Nova Minds Hostel ERP</h2>
+<p>📍 GJU Campus, Hisar</p>
+<p>📞 +91 98765 43210</p>
+<p>✉ support@novaminds.edu</p>
+
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<select id="role">
+<option>Student</option>
+<option>House Master</option>
+<option>Office Worker</option>
+<option>Chief Warden</option>
+</select>
+<button onclick="login()">Login</button>
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+<div class="modal-box" id="modalContent"></div>
+</div>
+
+<div class="app" id="app">
+
+<div class="sidebar">
+<h3>Nova Minds</h3>
+<a onclick="showSection('dashboard')">Dashboard</a>
+<a onclick="showSection('operations')">Operations</a>
+<a onclick="showSection('students')">HSI Monitoring</a>
+<a onclick="logout()">Logout</a>
+</div>
+
+<div class="main">
+
+<div class="hero-image"></div>
+
+<div id="dashboard" class="section active">
+<h2 id="panelTitle"></h2>
+<div class="grid" id="dashboardGrid"></div>
+</div>
+
+<div id="operations" class="section">
+<div class="grid" id="opsGrid"></div>
+</div>
+
+<div id="students" class="section">
+<div class="grid" id="studentList"></div>
+</div>
+
+<div class="footer">© 2026 Nova Minds Hostel ERP</div>
+
+</div>
+</div>
+
+<script>
+
+let studentsData = [
+{name:"Aman", room:"A12", complaints:1, disciplinary:0, attendance:85, unpaid:1},
+{name:"Riya", room:"B05", complaints:3, disciplinary:1, attendance:70, unpaid:0},
+{name:"Mohit", room:"C02", complaints:0, disciplinary:0, attendance:95, unpaid:0}
+];
+
+function login(){
+if(!user.value || !pass.value){
+alert("Enter credentials");
+return;
+}
+loginPage.style.display="none";
+app.style.display="block";
+panelTitle.innerHTML=role.value+" Dashboard";
+loadDashboard();
+loadOperations();
+loadStudents();
+}
+
+function logout(){location.reload();}
+
+function showSection(id){
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+function calculateHSI(student){
+let score=0;
+score += student.complaints*2;
+if(student.attendance<80) score+=1;
+score += student.disciplinary*3;
+if(student.unpaid) score+=5;
+return score;
+}
+
+function getHSILabel(score){
+if(score<=2) return "<span class='stable'>🟢 Stable</span>";
+if(score<=6) return "<span class='warning'>🟠 Under Observation</span>";
+return "<span class='danger'>🔴 High Risk</span>";
+}
+
+/* DASHBOARD */
+
+function loadDashboard(){
+let grid=document.getElementById("dashboardGrid");
+grid.innerHTML="";
+
+if(role.value==="Student"){
+let s=studentsData[0];
+let hsi=calculateHSI(s);
+grid.innerHTML=`
+<div class="card">
+<h3>${s.name} (${s.room})</h3>
+<p>Attendance: ${s.attendance}%</p>
+<p>Complaints: ${s.complaints}</p>
+<p><b>HSI Score: ${hsi}</b></p>
+<p>${getHSILabel(hsi)}</p>
+</div>
+`;
+}else{
+studentsData.forEach(s=>{
+let score=calculateHSI(s);
+grid.innerHTML+=`
+<div class="card">
+<h3>${s.name} (${s.room})</h3>
+<p><b>HSI: ${score}</b></p>
+<p>${getHSILabel(score)}</p>
+</div>
+`;
+});
+}
+}
+
+/* OPERATIONS CLICKABLE */
+
+function loadOperations(){
+let grid=document.getElementById("opsGrid");
+grid.innerHTML="";
+let ops=[];
+
+if(role.value==="Student"){
+ops=["Apply Room","Raise Complaint","Attendance","Feedback"];
+}
+if(role.value==="House Master"){
+ops=["Approve Rooms","Mark Attendance","Generate Report"];
+}
+if(role.value==="Office Worker"){
+ops=["Add Inventory","Update Maintenance"];
+}
+if(role.value==="Chief Warden"){
+ops=["Emergency Alert","User Management"];
+}
+
+ops.forEach(op=>{
+grid.innerHTML+=`<div class="card" onclick="openForm('${op}')">${op}</div>`;
+});
+}
+
+/* POPUP FORMS */
+
+function openForm(task){
+let html=`<h3>${task}</h3>`;
+
+if(task==="Apply Room"){
+html+=`<input placeholder="Room Preference">
+<input type="date">
+<button onclick="closeModal()">Submit</button>`;
+}
+
+if(task==="Raise Complaint"){
+html+=`<textarea placeholder="Describe Issue"></textarea>
+<button onclick="closeModal()">Submit</button>`;
+}
+
+if(task==="Attendance"){
+html+=`<p>Attendance: 88%</p>
+<button onclick="closeModal()">Close</button>`;
+}
+
+if(task==="Feedback"){
+html+=`<textarea placeholder="Your Feedback"></textarea>
+<button onclick="closeModal()">Submit</button>`;
+}
+
+if(task==="Approve Rooms"){
+html+=`<p>Approve Pending Requests</p>
+<button onclick="closeModal()">Approve</button>`;
+}
+
+if(task==="Mark Attendance"){
+html+=`<input placeholder="Student Name">
+<select><option>Present</option><option>Absent</option></select>
+<button onclick="closeModal()">Save</button>`;
+}
+
+if(task==="Generate Report"){
+html+=`<button onclick="closeModal()">Generate Report</button>`;
+}
+
+if(task==="Add Inventory"){
+html+=`<input placeholder="Item Name">
+<input placeholder="Quantity">
+<button onclick="closeModal()">Add</button>`;
+}
+
+if(task==="Update Maintenance"){
+html+=`<input placeholder="Room Number">
+<select><option>Pending</option><option>Completed</option></select>
+<button onclick="closeModal()">Update</button>`;
+}
+
+if(task==="Emergency Alert"){
+html+=`<textarea placeholder="Emergency Message"></textarea>
+<button onclick="closeModal()">Send</button>`;
+}
+
+if(task==="User Management"){
+html+=`<input placeholder="User Name">
+<select>
+<option>Student</option>
+<option>House Master</option>
+<option>Office Worker</option>
+<option>Chief Warden</option>
+</select>
+<button onclick="closeModal()">Add User</button>`;
+}
+
+modalContent.innerHTML=html;
+modal.classList.add("active");
+}
+
+function closeModal(){
+modal.classList.remove("active");
+}
+
+/* HSI MONITORING */
+
+function loadStudents(){
+let list=document.getElementById("studentList");
+list.innerHTML="";
+
+if(role.value==="Student"){
+list.innerHTML="<div class='card'>You can only view your own HSI in dashboard.</div>";
+return;
+}
+
+studentsData.forEach(s=>{
+let score=calculateHSI(s);
+list.innerHTML+=`
+<div class="card">
+<h3>${s.name} (${s.room})</h3>
+<p>Attendance: ${s.attendance}%</p>
+<p>Complaints: ${s.complaints}</p>
+<p>Disciplinary: ${s.disciplinary}</p>
+<p>Unpaid Fees: ${s.unpaid?"Yes":"No"}</p>
+<p><b>HSI: ${score}</b></p>
+<p>${getHSILabel(score)}</p>
+</div>
+`;
+});
+}
+
+modal.addEventListener("click",(e)=>{
+if(e.target.id==="modal") closeModal();
+});
+
+</script>
+
+</body>
+</html>
